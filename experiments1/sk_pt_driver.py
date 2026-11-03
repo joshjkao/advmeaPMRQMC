@@ -1,7 +1,7 @@
 import argparse
 
+from driver import full_validation_run
 from hamiltonian import generate_quantum_sk_hamiltonian
-from pt_validation_driver import full_validation_run
 
 
 def parse_args():

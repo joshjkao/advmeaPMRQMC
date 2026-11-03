@@ -1,7 +1,7 @@
 import argparse
 
+from driver import single_temp
 from hamiltonian import generate_quantum_sk_hamiltonian
-from single_temp_driver import single_temp
 
 
 def parse_args():

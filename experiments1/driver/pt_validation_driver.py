@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 from autocorr import calc_autocorr
 from dotenv import load_dotenv
-from pmrqmc_mpi_driver import (
+from .pmrqmc_mpi_driver import (
     execute_pt_run_native,
     execute_run_native,
     setup_run_dir,
@@ -79,7 +79,7 @@ def full_validation_run(main_params):
     tau, _bin_length, ok = calc_autocorr(run_dir / "timeseries_rank0.txt")
     print(f"tau was {tau}")
     if not ok:
-        print("warning, timeseries is too short")
+        print("warning: timeseries is too short")
 
     print("starting PT temperature optimization")
 

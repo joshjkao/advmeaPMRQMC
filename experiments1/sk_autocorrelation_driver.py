@@ -1,7 +1,7 @@
 import argparse
 
+from driver import single_run_autocorrelation
 from hamiltonian import generate_quantum_sk_hamiltonian
-from single_run_autocorrelation_driver import single_run_autocorrelation
 
 
 def parse_args():

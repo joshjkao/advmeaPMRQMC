@@ -84,7 +84,7 @@ def write_pt_schedule(betas, gammas, output_file):
 def copy_sources_to_run_directory(run_dir):
     run_dir_path = Path(run_dir)
     this_dir = Path(__file__).resolve().parent
-    source_dir = this_dir / ".."
+    source_dir = this_dir / ".." / ".."
     sources = [
         "DivDiffExp.hpp",
         "PMRQMC_mpi.cpp",

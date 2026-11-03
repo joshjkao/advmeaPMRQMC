@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 from autocorr import calc_autocorr
 from dotenv import load_dotenv
-from pmrqmc_mpi_driver import (
+from .pmrqmc_mpi_driver import (
     execute_run_native,
     setup_run_dir,
 )
