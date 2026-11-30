@@ -1,19 +1,21 @@
 import argparse
 import json
 import os
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from autocorr import calc_autocorr
 from dotenv import load_dotenv
+from pt_optimize import optimize_schedule_interpolated
+from roundtrips import parse_rt_stats
+
 from .pmrqmc_mpi_driver import (
     execute_pt_run_native,
     execute_run_native,
     setup_run_dir,
 )
-from pt_optimize import optimize_schedule_interpolated
-from roundtrips import parse_rt_stats
 
 
 def full_validation_run(main_params):
@@ -97,8 +99,8 @@ def full_validation_run(main_params):
     init_full_schedule = np.array([init_beta_schedule, init_gamma_schedule])
     schedules = [init_full_schedule]
 
-    therm_exchanges = int(t_exchanges_per_iteration )
-    tuning_exchanges = int(exchanges_per_iteration )
+    therm_exchanges = int(t_exchanges_per_iteration)
+    tuning_exchanges = int(exchanges_per_iteration)
 
     params = {
         "Tsteps": therm_exchanges * tau_corr,
@@ -142,6 +144,10 @@ def full_validation_run(main_params):
             )
             avg_rt_length = tuning_exchanges  # Fallback estimate
 
+            instance_details["exchanges_per_iteration"] *= 2
+            tuning_exchanges = int(main_params["exchanges_per_iteration"])
+            return
+
         _, old_schedule, new_schedule = optimize_schedule_interpolated(
             run_dir / "pmrqmc_pt_flow.csv",
             run_dir / "schedule.txt",
@@ -162,6 +168,10 @@ def full_validation_run(main_params):
         if np.allclose(old_schedule, new_schedule, rtol=0.01):
             print("Temperature schedule converged. Stopping optimization early.")
             break
+
+    if avg_rt_length == tuning_exchanges:
+        print("Final tuning run had no round trips. Increase tuning exchanges.")
+        return
 
     # Target bin length calculation for final production run
     int_rt_length = int(np.ceil(avg_rt_length))
@@ -199,7 +209,9 @@ def full_validation_run(main_params):
             f"the relative speedup is {tau_max_beta / (int_rt_length * tau_corr) / n_temperatures}"
         )
 
-        instance_details["pt_speedup"] = tau_max_beta / (int_rt_length * tau_corr) / n_temperatures
+        instance_details["pt_speedup"] = (
+            tau_max_beta / (int_rt_length * tau_corr) / n_temperatures
+        )
 
     timing_data = pd.read_csv(run_dir / "pmrqmc_pt_rank_timing.csv")
     wall_time = np.max(timing_data["elapsed_seconds"])

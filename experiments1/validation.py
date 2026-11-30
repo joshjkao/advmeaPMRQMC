@@ -187,6 +187,7 @@ def run_numerics(
 
         # Full exact diagonalization (avoids eigsh truncation issue)
         evals, evecs = np.linalg.eigh(h_eff)
+        actual_gs = evals[1] - evals[0]
 
         # Rotate operator into eigenbasis ONCE per gamma
         o_rotated = evecs.conj().T @ o @ evecs
@@ -221,6 +222,7 @@ def run_numerics(
                         {
                             "k": this_k,
                             "exact_bound": exact_bound,
+                            "actual_gs": actual_gs,
                             "beta": beta,
                             "gamma": gamma,
                             "M_k^{beta/2}": moment,
@@ -242,6 +244,7 @@ def run_numerics(
                             "gamma": gamma,
                             "name": f"ratio_k{this_k}",
                             "exact": estimate,
+                            "actual_gs": actual_gs
                         }
                     )
                     data_rows.append(
