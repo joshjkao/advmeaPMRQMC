@@ -34,7 +34,7 @@ def collect_results_to_csv(sweep_dir, drop_long_strings=False):
                 obj["rank_timing_file"] = name / "pmrqmc_pt_rank_timing.csv"
                 obj["flow_file"] = name / "pmrqmc_pt_flow.csv"
                 if obj["validate_final_run"]:
-                    obj["validation_file"] = name / "validation.csv"
+                    obj["validation_file"] = name / "validation_out.csv"
                 data.append(obj)
             except(json.JSONDecodeError, OSError):
                 logger.warning(f"json error parsing {name}")
