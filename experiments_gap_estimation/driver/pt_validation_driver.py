@@ -38,6 +38,7 @@ def full_validation_run(main_params):
     validate_final_run = main_params["validate_final_run"]
     test_operator_random_seed = main_params["test_operator_random_seed"]
     schedule_type = main_params["schedule_type"]
+    cutoff = main_params["cutoff"]
 
     load_dotenv()
     scratch_dir = Path(os.getenv("SCRATCH_DIR", "."))
@@ -247,6 +248,12 @@ def full_validation_run(main_params):
 
     print(f"starting final run. expected time: {expected_time} seconds")
 
+    if expected_time >= cutoff:
+        print(
+            f"expected time is greater than the cutoff of {cutoff} seconds. giving up"
+        )
+        return
+
     with open(run_dir / "instance_details.json", "w") as f:
         json.dump(instance_details, f)
 
@@ -342,6 +349,11 @@ def parse_args():
         "--exchanges-per-iteration",
         type=int,
         help="number of PT exchanges for each optimization iteration",
+    )
+    parser.add_argument(
+        "--cutoff",
+        type=float,
+        help="maximum expected time for the final run to complete before giving up",
     )
     return vars(parser.parse_args())
 

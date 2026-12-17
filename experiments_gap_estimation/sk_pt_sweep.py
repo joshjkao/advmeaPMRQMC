@@ -27,6 +27,8 @@ game plan:
 - also how to decide the number of temperatures based on system size
 """
 
+full_run_name = "sk_pt_linear_only_with_cutoff"
+
 
 def generate_task_list():
 
@@ -42,14 +44,33 @@ def generate_task_list():
     # n_hamiltonians_per = 2
     # n_test_ops_per_hamiltonian = 2
 
-    # final validation run (?)
-    beta_min = 0.0625
+    # # final validation run (?)
+    # beta_min = 0.0625
+    # gamma_max = 1.0
+    # k_max = 4
+    # n_qubits_range = [4, 8, 12, 16]
+    # n_temperatures_range = [4, 10, 20, 40]
+    # gamma_min_range = [0.01, 0.5, 1.0]
+    # path_trajectory_range = ["linear", "geometric-linear", "linear-geometric"]
+    # beta_max_range = np.geomspace(1.0, 16.0, 5)
+    # n_hamiltonians_per = 4
+    # n_test_ops_per_hamiltonian = 1
+
+    # all_params = [
+    #     n_qubits_range,
+    #     n_temperatures_range,
+    #     gamma_min_range,
+    #     path_trajectory_range,
+    #     beta_max_range,
+    # ]
+
+    beta_min = 0.1
     gamma_max = 1.0
     k_max = 4
     n_qubits_range = [4, 8, 12, 16]
-    n_temperatures_range = [4, 10, 20, 40]
-    gamma_min_range = [0.01, 0.5, 1.0]
-    path_trajectory_range = ["linear", "geometric-linear", "linear-geometric"]
+    n_temperatures_range = [40]
+    gamma_min_range = [0.01, 1.0]
+    path_trajectory_range = ["linear"]
     beta_max_range = np.geomspace(1.0, 16.0, 5)
     n_hamiltonians_per = 4
     n_test_ops_per_hamiltonian = 1
@@ -69,7 +90,7 @@ def generate_task_list():
     for n_qubits, n_temperatures, gamma_min, path_trajectory, beta_max in prod:
         for h_seed_shift in range(n_hamiltonians_per):
             for o_seed_shift in range(n_test_ops_per_hamiltonian):
-                name = f"sk_pt/sweep_N{n_qubits}_b{beta_max:.3f}_g{gamma_min:.3f}_op{o_seed_shift}_t{h_seed_shift}_T{n_temperatures}_tr{path_trajectory}"
+                name = f"{full_run_name}/sweep_N{n_qubits}_b{beta_max:.3f}_g{gamma_min:.3f}_op{o_seed_shift}_t{h_seed_shift}_T{n_temperatures}_tr{path_trajectory}"
                 params = {
                     "name": name,
                     "n-qubits": n_qubits,
@@ -89,6 +110,7 @@ def generate_task_list():
                     "t-exchanges-per-iteration": 10000,
                     "exchanges-per-iteration": 10000,
                     "schedule-type": path_trajectory,
+                    "cutoff": float(2 * 24 * 60 * 60),
                 }
 
                 # Assemble command-line arguments dynamically
@@ -128,7 +150,7 @@ if __name__ == "__main__":
     total_jobs = len(tasks)
 
     s = Slurm(
-        job_name="sk_pt",
+        job_name=f"{full_run_name}",
         nodes=2,
         exclusive=True,
         partition="albash",
@@ -163,7 +185,7 @@ if __name__ == "__main__":
 
     s1.add_cmd("source venv/bin/activate")
     s1.add_cmd(
-        f"python3 -u process_pt_sweep.py --sweep-dir {scratch_dir / 'sk_pt'} --drop-long-strings"
+        f"python3 -u process_pt_sweep.py --sweep-dir {scratch_dir / f'{full_run_name}'} --drop-long-strings"
     )
     print("Submitting processing script")
     s1.sbatch()

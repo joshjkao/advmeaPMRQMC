@@ -93,6 +93,11 @@ def parse_args():
         type=int,
         help="number of PT exchanges for each optimization iteration",
     )
+    parser.add_argument(
+        "--cutoff",
+        type=float,
+        help="cutoff in seconds"
+    )
 
     return vars(parser.parse_args())
 
